@@ -394,10 +394,12 @@ toàn bộ các chức năng ở phần 2–6 mà không cần drone thật.
    - **TERRAIN_ENABLE = 1**, để bay theo địa hình.
 4. **Lần đầu dùng** (hoặc khi muốn làm lại từ đầu), đánh dấu thêm **Xoá sạch**, để máy bay giả
    lập bỏ hết các thông số cũ đã lưu và nhận bộ thông số mới.
-5. Bấm biểu tượng **Đa cánh quạt**.
+5. Muốn thử khi có gió thì điền ô **Gió** ở bên phải (để 0 là không có gió), xem
+   [phần 8.4](#84-thử-khi-có-gió).
+6. Bấm biểu tượng **Đa cánh quạt**.
    - Lần đầu, phần mềm tải chương trình mô phỏng từ `firmware.ardupilot.org`, nên **cần Internet**.
    - Chạy xong, phần mềm tự kết nối và chuyển sang màn **DỮ LIỆU**.
-6. Chờ HUD báo **Ready to Arm** và GPS **3D Fix**, mất khoảng 30–60 giây.
+7. Chờ HUD báo **Ready to Arm** và GPS **3D Fix**, mất khoảng 30–60 giây.
 
 ![Tab Mô phỏng](images/12-mo-phong.png)
 
@@ -463,9 +465,34 @@ disarm):
 Máy bay giả lập chỉ giả lập **lệnh chụp và vị trí ảnh**, không tạo ra file ảnh thật. Vì vậy phải
 dùng ảnh bất kỳ với đúng số lượng: khi số ảnh bằng số lần chụp, phần mềm ghép theo thứ tự.
 
-### 8.4. Giới hạn của mô phỏng
+### 8.4. Thử khi có gió
 
-- Không thử được camera và móc hàng thật, gió, nhiễu GPS, sai số của dữ liệu địa hình.
+Ô **Gió** trên tab **MÔ PHỎNG** đặt gió cho máy bay giả lập:
+
+- **Tốc độ (m/s)**: tốc độ gió trung bình, 0 là không có gió. Gió cấp 3 khoảng 3–5 m/s, cấp 5
+  khoảng 8–10 m/s.
+- **Thổi từ (°)**: hướng gió thổi tới: 0 là gió bắc (thổi từ phía bắc xuống), 90 là gió đông, 180
+  là gió nam, 270 là gió tây.
+- **Gió giật (m/s)**: độ thay đổi ngẫu nhiên của gió quanh tốc độ trung bình.
+
+Phần mềm ghi các giá trị này khi khởi động máy bay giả lập và khi kết nối. Muốn đổi gió **khi
+đang bay**: quay lại tab **MÔ PHỎNG**, sửa các ô rồi bấm **Áp dụng**; gió đổi ngay. Các giá trị
+được nhớ cho lần sau.
+
+Nên thử:
+
+| Thử gì | Làm thế nào | Xem gì |
+|---|---|---|
+| Chia chuyến theo pin | Gió 8 m/s thổi từ phía điểm cất cánh (để chiều bay về ngược gió), bay một chuyến kiểm tra công trình. | Pin còn bao nhiêu khi về tới nơi: 30 % dự phòng có đủ không. |
+| Thả hàng | Gió 5 m/s, gió giật 2 m/s, bay nhiệm vụ thả hàng. | Máy bay giữ vị trí khi thả, độ lệch so với điểm thả. |
+
+Các ô này ghi thông số `SIM_WIND_SPD`, `SIM_WIND_DIR`, `SIM_WIND_TURB` của máy bay giả lập (cũng
+chỉnh được ở **CẤU HÌNH → Tham số đầy đủ**). Máy bay thật không có các thông số này.
+
+### 8.5. Giới hạn của mô phỏng
+
+- Không thử được camera và móc hàng thật, nhiễu GPS, sai số của dữ liệu địa hình. Gió trong mô
+  phỏng chỉ gần đúng: gió thật thay đổi theo độ cao, nhà cửa và địa hình.
 - Lần bay thật đầu tiên nên chọn chỗ trống, bay thấp, thử từng chức năng một.
 
 ---

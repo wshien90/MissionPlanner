@@ -524,4 +524,31 @@ Altitude {0:0.0} {1}, speed {2:0.0} {3}</value>
   <data name="Sitl_FsemiParams" xml:space="preserve">
     <value>FSEMI test parameters (delivery, camera, gimbal)</value>
   </data>
+  <data name="Sitl_Wind" xml:space="preserve">
+    <value>Wind</value>
+  </data>
+  <data name="Sitl_WindSpeed" xml:space="preserve">
+    <value>Speed (m/s)</value>
+  </data>
+  <data name="Sitl_WindDirection" xml:space="preserve">
+    <value>From (°)</value>
+  </data>
+  <data name="Sitl_WindDirectionTip" xml:space="preserve">
+    <value>The direction the wind comes from: 0 north, 90 east, 180 south, 270 west.</value>
+  </data>
+  <data name="Sitl_WindGust" xml:space="preserve">
+    <value>Gusts (m/s)</value>
+  </data>
+  <data name="Sitl_WindApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Sitl_WindNotConnected" xml:space="preserve">
+    <value>Saved. The wind is written when the simulator starts; to change it in flight, connect to the simulator first, then press Apply.</value>
+  </data>
+  <data name="Sitl_WindApplied" xml:space="preserve">
+    <value>The simulator now has wind {0} m/s from {1}°, gusts {2} m/s.</value>
+  </data>
+  <data name="Sitl_WindFailed" xml:space="preserve">
+    <value>The simulator did not take all the wind parameters. Try again, or set SIM_WIND_SPD, SIM_WIND_DIR and SIM_WIND_TURB in CONFIG > Full Parameter List.</value>
+  </data>
 </root>

@@ -524,4 +524,31 @@
   <data name="Sitl_FsemiParams" xml:space="preserve">
     <value>Thông số thử FSEMI (giao hàng, camera, gimbal)</value>
   </data>
+  <data name="Sitl_Wind" xml:space="preserve">
+    <value>Gió</value>
+  </data>
+  <data name="Sitl_WindSpeed" xml:space="preserve">
+    <value>Tốc độ (m/s)</value>
+  </data>
+  <data name="Sitl_WindDirection" xml:space="preserve">
+    <value>Thổi từ (°)</value>
+  </data>
+  <data name="Sitl_WindDirectionTip" xml:space="preserve">
+    <value>Hướng gió thổi tới từ đâu: 0 là bắc, 90 là đông, 180 là nam, 270 là tây.</value>
+  </data>
+  <data name="Sitl_WindGust" xml:space="preserve">
+    <value>Gió giật (m/s)</value>
+  </data>
+  <data name="Sitl_WindApply" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Sitl_WindNotConnected" xml:space="preserve">
+    <value>Đã lưu. Gió được ghi khi khởi động mô phỏng; muốn đổi khi đang bay thì kết nối với máy bay giả lập trước, rồi bấm Áp dụng.</value>
+  </data>
+  <data name="Sitl_WindApplied" xml:space="preserve">
+    <value>Máy bay giả lập đang có gió {0} m/s thổi từ hướng {1}°, gió giật {2} m/s.</value>
+  </data>
+  <data name="Sitl_WindFailed" xml:space="preserve">
+    <value>Máy bay giả lập chưa nhận đủ thông số gió. Thử lại, hoặc đặt SIM_WIND_SPD, SIM_WIND_DIR và SIM_WIND_TURB ở CẤU HÌNH > Tham số đầy đủ.</value>
+  </data>
 </root>
