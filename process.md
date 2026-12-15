@@ -3,7 +3,7 @@
 Ghi lại việc đã làm, đang làm và cần làm, để tiếp tục ở session mới. Cập nhật file này
 mỗi khi xong một PR.
 
-Cập nhật lần cuối: 2026-11-11 (sau PR #9; ảnh hướng dẫn mới, deck trình bày, ý tưởng mô phỏng gió).
+Cập nhật lần cuối: 2026-12-15 (PR #11: ô Gió trên tab MÔ PHỎNG).
 
 ## Sản phẩm
 
@@ -71,6 +71,9 @@ Cập nhật lần cuối: 2026-11-11 (sau PR #9; ảnh hướng dẫn mới, de
 - Build:
   `dotnet build MissionPlanner.csproj --configuration Release -p:MissionPlannerLinuxBuild=true -p:EnableWindowsTargeting=true "-p:DirectoryBuildTargetsPath=$PWD/Linux/Build.targets" -p:MonoPosixPath=/usr/lib/mono/4.5/Mono.Posix.dll -v:q`
   Kết quả ra `bin/Release/net461/FSEMIMissionPlanner.exe`.
+- Cần .NET SDK 10 (gói `dotnet-sdk-10.0` của Ubuntu được; gói 8.0 của Ubuntu thiếu
+  WindowsDesktop targets) và `mono-complete`. Môi trường cloud không tải được SITL từ
+  `firmware.ardupilot.org` (proxy chặn), nên thử bằng máy bay MAVLink giả (pymavlink, TCP 5760).
 - Lần build đầu có thể báo lỗi chép `plugins/*.cs`: tạo thư mục `bin/Release/net461/plugins`
   rồi build lại.
 - Chạy trên Mono cần `System.Speech.dll` trong thư mục build. File này không có trong repo; bản
@@ -94,7 +97,14 @@ Cập nhật lần cuối: 2026-11-11 (sau PR #9; ảnh hướng dẫn mới, de
 
 ## Đang làm
 
-Không có. PR #9 đã merge. Người dùng chuẩn bị trình bày với đồng nghiệp bằng deck "FSEMI Mission
+- **PR #11: ô Gió trên tab MÔ PHỎNG** (ý tưởng mô phỏng có gió, người dùng chọn cách này
+  2026-12-15). Tốc độ, hướng gió thổi tới (`SIM_WIND_DIR`, 0 là bắc), gió giật; ghi vào
+  `fsemi-wind.parm` cuối `--defaults`, ghi lại sau khi tự kết nối (máy bay không Xoá sạch giữ gió
+  cũ), nút Áp dụng khi đang bay. Code `GCSViews/SITL.cs`, `Utilities/SitlWind.cs`; test
+  `SitlWindTests`; hướng dẫn mục 8.4. Đã thử với máy bay MAVLink giả; chờ người dùng thử SITL
+  thật trên Windows.
+
+Trước đó: PR #9 đã merge. Người dùng chuẩn bị trình bày với đồng nghiệp bằng deck "FSEMI Mission
 Planner" (Artifact https://claude.ai/artifact/XLDsCnqBjyA6u2xyvAi34s, 45 slide, cùng giao diện deck
 FC737; slide 44 còn ô `[__]` chờ điền). Chờ người dùng chọn việc tiếp theo trong danh sách dưới.
 
@@ -116,11 +126,3 @@ FC737; slide 44 còn ô `[__]` chờ điền). Chờ người dùng chọn việ
 5. Tự học thời gian bay của pin sau mỗi chuyến (như bigWing, cần bộ ghi chuyến bay), thay cho ô
    nhập tay.
 6. Giọng nói tiếng Việt cho cảnh báo thả hàng (hiện đang nói tiếng Anh).
-7. **Mô phỏng có gió**, để thử chia chuyến theo pin (30% dự phòng có đủ khi ngược gió không) và
-   thả hàng khi có gió. SITL ArduPilot đã có sẵn tham số: `SIM_WIND_SPD` (m/s), `SIM_WIND_DIR`
-   (độ, hướng bắc thật), `SIM_WIND_TURB` (gió giật, m/s), `SIM_WIND_T` / `SIM_WIND_T_ALT` (gió
-   thay đổi theo độ cao). Hiện chỉnh tay được ở CẤU HÌNH → Tham số đầy đủ, có hiệu lực ngay. Hai
-   cách làm, người dùng chưa chọn:
-   - thêm sẵn một mức gió (ví dụ 5 m/s) vào `docs/fsemi-sitl.parm`;
-   - thêm ô "Gió" (tốc độ, hướng, gió giật) trên tab MÔ PHỎNG, cạnh ô "Thông số thử FSEMI",
-     ghi các tham số trên khi khởi động hoặc khi đang bay.

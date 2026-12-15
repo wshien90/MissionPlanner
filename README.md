@@ -66,6 +66,9 @@ run a mission), and the three altitude frames, Relative, Absolute and Terrain
   the exe) to the simulated vehicle's defaults: a simulated gripper on servo 9, a camera on servo
   10 that sends CAMERA_FEEDBACK, a servo gimbal on servo 11 and `TERRAIN_ENABLE` 1. Tick **Wipe**
   the first time so a vehicle simulated before takes them.
+- **Wind in the simulator**: the **Wind** box in the **SIMULATION** tab sets the simulated
+  vehicle's wind speed, the direction it comes from and gusts (`SIM_WIND_SPD`, `SIM_WIND_DIR`,
+  `SIM_WIND_TURB`) when it starts and connects; **Apply** changes the wind in flight.
 - **Delivery**:
   - The **Delivery** tab under the HUD locks and releases the payload with large LOCK / RELEASE
     buttons (release asks for confirmation), shows whether the payload is locked from the servo

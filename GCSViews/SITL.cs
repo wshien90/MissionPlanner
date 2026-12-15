@@ -134,9 +134,121 @@ namespace MissionPlanner.GCSViews
             chk_fsemiparams.CheckedChanged += (s, e) =>
                 Settings.Instance["sitl_fsemi_params"] = chk_fsemiparams.Checked.ToString();
             chk_wipe.Parent.Controls.Add(chk_fsemiparams);
+
+            CreateWindBox();
         }
 
         CheckBox chk_fsemiparams;
+
+        NumericUpDown num_windspeed, num_winddir, num_windgust;
+
+        /// <summary>
+        /// FSEMI: the simulator's wind (speed, the direction it comes from, gusts), right of "Advanced users only". It
+        /// is written when the simulator starts, when it connects, and with Apply while it flies.
+        /// </summary>
+        void CreateWindBox()
+        {
+            var wind = SitlWind.Load();
+            NumericUpDown Number(int value, int max)
+            {
+                var number = new NumericUpDown { Minimum = 0, Maximum = max, Value = value, Width = 50 };
+                number.ValueChanged += (s, e) => CurrentWind().Save();
+                return number;
+            }
+            Label Text(string key)
+            {
+                return new Label { Text = FsemiText.Get(key), AutoSize = true };
+            }
+
+            num_windspeed = Number(wind.Speed, SitlWind.MaxSpeed);
+            num_winddir = Number(wind.Direction, 359);
+            num_windgust = Number(wind.Gust, SitlWind.MaxGust);
+            var apply = new MyButton { Text = FsemiText.Get("Sitl_WindApply") };
+            apply.Click += async (s, e) => await ApplyWind(true);
+
+            var directionLabel = Text("Sitl_WindDirection");
+            var tip = new ToolTip();
+            tip.SetToolTip(directionLabel, FsemiText.Get("Sitl_WindDirectionTip"));
+            tip.SetToolTip(num_winddir, FsemiText.Get("Sitl_WindDirectionTip"));
+
+            // Two rows at the heights of the "Options" box next to it
+            var speedLabel = Text("Sitl_WindSpeed");
+            var gustLabel = Text("Sitl_WindGust");
+            int row1 = NUM_heading.Top, row2 = cmb_version.Top;
+            var numberLeft = 8 + Math.Max(speedLabel.PreferredWidth, gustLabel.PreferredWidth);
+            speedLabel.Location = new System.Drawing.Point(6, row1 + 3);
+            gustLabel.Location = new System.Drawing.Point(6, row2 + 3);
+            num_windspeed.Location = new System.Drawing.Point(numberLeft, row1);
+            num_windgust.Location = new System.Drawing.Point(numberLeft, row2);
+            directionLabel.Location = new System.Drawing.Point(num_windspeed.Right + 10, row1 + 3);
+            num_winddir.Location = new System.Drawing.Point(directionLabel.Left + directionLabel.PreferredWidth + 2, row1);
+            apply.Bounds = new System.Drawing.Rectangle(directionLabel.Left, row2, num_winddir.Right - directionLabel.Left,
+                cmb_version.Height);
+
+            var box = new GroupBox { Text = FsemiText.Get("Sitl_Wind"), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            box.Controls.AddRange(new Control[]
+                { speedLabel, num_windspeed, directionLabel, num_winddir, gustLabel, num_windgust, apply });
+            var width = num_winddir.Right + 8;
+            groupBox4.Width -= width + 6;
+            box.Bounds = new System.Drawing.Rectangle(groupBox4.Right + 6, groupBox4.Top, width, groupBox4.Height);
+            Controls.Add(box);
+        }
+
+        SitlWind CurrentWind()
+        {
+            // The text, because Mono's NumericUpDown keeps the old Value until a typed number is validated
+            int Read(NumericUpDown number) =>
+                int.TryParse(number.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value)
+                    ? value
+                    : (int)number.Value;
+            return new SitlWind(Read(num_windspeed), Read(num_winddir), Read(num_windgust));
+        }
+
+        /// <summary>The wind file at the end of the simulator's --defaults list, so it wins.</summary>
+        string WriteWindFile(string simdir)
+        {
+            var wind = CurrentWind();
+            wind.Save();
+            var path = Path.Combine(simdir, "fsemi-wind.parm");
+            File.WriteAllText(path, wind.ToParamFile());
+            return path;
+        }
+
+        /// <summary>
+        /// Writes the wind to the connected simulator: a simulator started without Wipe keeps the wind saved by
+        /// its last run, which beats the --defaults file.
+        /// </summary>
+        async Task ApplyWind(bool tellUser)
+        {
+            var wind = CurrentWind();
+            wind.Save();
+            var port = MainV2.comPort;
+            if (port?.BaseStream == null || !port.BaseStream.IsOpen || !port.MAV.param.ContainsKey(SitlWind.SpeedParam))
+            {
+                if (tellUser)
+                    CustomMessageBox.Show(FsemiText.Get("Sitl_WindNotConnected"), FsemiText.Get("Sitl_Wind"));
+                return;
+            }
+
+            var ok = true;
+            foreach (var p in wind.Parameters)
+            {
+                try
+                {
+                    ok &= await port.setParamAsync(port.MAV.sysid, port.MAV.compid, p.Key, p.Value).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    log.Warn("SITL wind " + p.Key, ex);
+                    ok = false;
+                }
+            }
+
+            if (tellUser)
+                this.InvokeIfRequired(() => CustomMessageBox.Show(ok
+                    ? FsemiText.Format("Sitl_WindApplied", wind.Speed, wind.Direction, wind.Gust)
+                    : FsemiText.Get("Sitl_WindFailed"), FsemiText.Get("Sitl_Wind")));
+        }
 
         /// <summary>FSEMI's simulator parameters (gripper, camera, gimbal), next to the program.</summary>
         static string FsemiParams => Path.Combine(Settings.GetRunningDirectory(), "fsemi-sitl.parm");
@@ -661,6 +773,14 @@ namespace MissionPlanner.GCSViews
             if (chk_fsemiparams != null && chk_fsemiparams.Checked && File.Exists(FsemiParams))
                 config = string.IsNullOrEmpty(config) ? FsemiParams : config + "," + FsemiParams;
 
+            string simdir = sitldirectory + model + Path.DirectorySeparatorChar;
+
+            Directory.CreateDirectory(simdir);
+
+            // FSEMI: the wind last, so it wins over the other defaults
+            var windFile = WriteWindFile(simdir);
+            config = string.IsNullOrEmpty(config) ? windFile : config + "," + windFile;
+
             if (!string.IsNullOrEmpty(config))
                 extraargs += @" --defaults """ + config + @"""";
 
@@ -668,10 +788,6 @@ namespace MissionPlanner.GCSViews
 
             if (chk_wipe.Checked)
                 extraargs += " --wipe ";
-
-            string simdir = sitldirectory + model + Path.DirectorySeparatorChar;
-
-            Directory.CreateDirectory(simdir);
 
             string path = Environment.GetEnvironmentVariable("PATH");
 
@@ -756,6 +872,8 @@ namespace MissionPlanner.GCSViews
                 CustomMessageBox.Show(Strings.Failed_to_connect_to_SITL_instance, Strings.ERROR);
                 return;
             }
+
+            await ApplyWind(false);
         }
 
         static internal void rcinput()
